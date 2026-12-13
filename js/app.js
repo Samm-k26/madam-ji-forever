@@ -11,7 +11,6 @@
   const openHeartBtn = document.getElementById("open-heart-btn");
   const musicToggleBtn = document.getElementById("music-toggle");
   const musicLabel = musicToggleBtn.querySelector(".music-label");
-  const proposalMusicCue = document.getElementById("proposal-music-cue");
 
   const polaroidGrid = document.getElementById("polaroid-grid");
   const photoModal = document.getElementById("photo-modal");
@@ -54,31 +53,53 @@
   let typewriterTimer = null;
 
   /* ------------------------------------------------------------------------
-     1. Music Toggle (Default Muted)
+     1. Music Auto-Play & Subtle Mute Toggle
   ------------------------------------------------------------------------ */
+  let userManuallyMuted = false;
+
   function syncMusicUI(isPlaying) {
     musicToggleBtn.classList.toggle("is-playing", isPlaying);
     musicToggleBtn.setAttribute("aria-pressed", String(isPlaying));
-    musicLabel.textContent = isPlaying ? "Music: On" : "Music: Off";
-    if (proposalMusicCue) {
-      proposalMusicCue.classList.toggle("is-hidden", isPlaying);
+    musicLabel.textContent = isPlaying ? "Playing" : "Muted";
+  }
+
+  async function tryAutoStartMusic() {
+    if (userManuallyMuted || window.RomanticAudio.isPlaying) return;
+    const started = await window.RomanticAudio.start();
+    if (started) {
+      syncMusicUI(true);
     }
   }
 
-  async function handleMusicToggle() {
+  async function handleMusicToggle(event) {
+    event.stopPropagation();
     const playing = await window.RomanticAudio.toggle();
+    userManuallyMuted = !playing;
     syncMusicUI(playing);
   }
 
   musicToggleBtn.addEventListener("click", handleMusicToggle);
-  if (proposalMusicCue) {
-    proposalMusicCue.addEventListener("click", handleMusicToggle);
-  }
+
+  // Start automatically on first user gesture anywhere if browser blocked initial load autoplay
+  ["pointerdown", "touchstart", "click", "keydown"].forEach((evt) => {
+    document.addEventListener(
+      evt,
+      (event) => {
+        if (event.target && event.target.closest && event.target.closest("#music-toggle")) {
+          return;
+        }
+        tryAutoStartMusic();
+      },
+      { passive: true }
+    );
+  });
 
   /* ------------------------------------------------------------------------
      2. Opening Screen Transition
   ------------------------------------------------------------------------ */
   function unlockStoryExperience() {
+    tryAutoStartMusic();
+
     if (!body.classList.contains("is-locked")) {
       document.getElementById("story").scrollIntoView({ behavior: "smooth" });
       return;
@@ -391,6 +412,7 @@
     renderMemories();
     renderPromiseDots();
     initObservers();
+    tryAutoStartMusic();
 
     // Ensure keyboard accessibility if page reloads at an anchor
     if (window.location.hash && window.location.hash !== "#opening") {

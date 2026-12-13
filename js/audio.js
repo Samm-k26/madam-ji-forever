@@ -1,14 +1,11 @@
 /**
  * Romantic Midnight Audio Engine — "Raataan Lambiyan" Instrumental
  * ----------------------------------------------------------------
- * Default state: Muted / Off.
- * Synthesizes a gentle, dreamy felt-piano & warm pad instrumental arrangement
- * of "Raataan Lambiyan" in Bb Major (~74 BPM) using the Web Audio API,
- * with zero external audio dependencies so it works reliably on GitHub Pages
- * and Android browsers. Also supports an optional custom MP3 via config.js.
+ * Uses a hardware-clock Web Audio lookahead scheduler (`ctx.currentTime`)
+ * so playback is completely smooth with zero jitter or stuttering while
+ * scrolling or animating on Android and desktop browsers.
  */
 (function () {
-  // Note frequency table in Bb Major (Hz)
   const N = {
     Eb3: 155.56,
     F3: 174.61,
@@ -29,117 +26,128 @@
     G5: 783.99
   };
 
-  // Beat duration in ms (~74 BPM romantic ballad tempo)
-  const BEAT_MS = 810;
+  // ~77 BPM romantic ballad timing (in seconds per beat)
+  const BEAT_SEC = 0.78;
 
-  // Phrase-by-phrase arrangement of "Raataan Lambiyan"
-  // Each phrase has accompanying pad chords + timed melody notes [note, startBeat, durationBeats]
+  // Clean 8-beat (two 4/4 bars) phrases of "Raataan Lambiyan" in Bb Major
   const PHRASES = [
     {
-      // "Teri meri gallan ho gayi mashoor"
-      beats: 6.5,
+      beats: 8,
       chords: [
-        { beat: 0, bass: N.Bb3, notes: [N.D4, N.F4, N.Bb4], dur: 3.4 },
-        { beat: 3.2, bass: N.F3, notes: [N.C4, N.F4, N.A4], dur: 3.4 }
+        { beat: 0, bass: N.Bb3, notes: [N.D4, N.F4, N.Bb4], dur: 4.0 },
+        { beat: 4, bass: N.F3, notes: [N.C4, N.F4, N.A4], dur: 4.0 }
       ],
       melody: [
-        [N.Bb4, 0.2, 0.6], [N.C5, 0.75, 0.6], [N.C5, 1.3, 0.6], [N.Bb4, 1.85, 1.2],
-        [N.Bb4, 3.2, 0.6], [N.C5, 3.75, 0.6], [N.C5, 4.3, 0.6], [N.Bb4, 4.85, 1.6]
+        [N.Bb4, 0.0, 0.65], [N.C5, 0.5, 0.65], [N.C5, 1.0, 0.65], [N.Bb4, 1.5, 1.9],
+        [N.Bb4, 4.0, 0.65], [N.C5, 4.5, 0.65], [N.C5, 5.0, 0.65], [N.Bb4, 5.5, 2.2]
       ]
     },
     {
-      // "Kar na kabhi tu mujhe nazron se door"
-      beats: 6.5,
+      beats: 8,
       chords: [
-        { beat: 0, bass: N.Eb3, notes: [N.G4, N.Bb4, N.Eb4], dur: 3.4 },
-        { beat: 3.2, bass: N.F3, notes: [N.C4, N.F4, N.A4], dur: 3.4 }
+        { beat: 0, bass: N.Eb3, notes: [N.G4, N.Bb4], dur: 4.0 },
+        { beat: 4, bass: N.F3, notes: [N.C4, N.F4, N.A4], dur: 4.0 }
       ],
       melody: [
-        [N.Bb4, 0.2, 0.6], [N.C5, 0.75, 0.6], [N.C5, 1.3, 0.6], [N.Bb4, 1.85, 1.2],
-        [N.C5, 3.2, 0.7], [N.Bb4, 3.85, 0.7], [N.G4, 4.5, 1.9]
+        [N.Bb4, 0.0, 0.65], [N.C5, 0.5, 0.65], [N.C5, 1.0, 0.65], [N.Bb4, 1.5, 1.9],
+        [N.C5, 4.0, 0.85], [N.Bb4, 4.75, 0.85], [N.G4, 5.5, 2.3]
       ]
     },
     {
-      // "Kithe chali ae tu, kithe chali ae tu..."
-      beats: 7.5,
+      beats: 8,
       chords: [
-        { beat: 0, bass: N.G3, notes: [N.Bb3, N.D4, N.G4], dur: 3.8 },
-        { beat: 3.8, bass: N.Eb3, notes: [N.G4, N.Bb4], dur: 2.0 },
-        { beat: 5.5, bass: N.F3, notes: [N.A4, N.C5], dur: 2.2 }
+        { beat: 0, bass: N.G3, notes: [N.Bb3, N.D4, N.G4], dur: 4.0 },
+        { beat: 4, bass: N.Eb3, notes: [N.G4, N.Bb4], dur: 2.0 },
+        { beat: 6, bass: N.F3, notes: [N.A4, N.C5], dur: 2.0 }
       ],
       melody: [
-        [N.G4, 0.2, 0.6], [N.Bb4, 0.75, 0.8], [N.Bb4, 1.5, 0.6],
-        [N.C5, 2.05, 0.8], [N.C5, 2.8, 0.6], [N.D5, 3.35, 1.2],
-        [N.Bb4, 4.6, 0.6], [N.G4, 5.15, 0.7], [N.G4, 5.8, 0.55], [N.Bb4, 6.3, 1.3]
+        [N.G4, 0.0, 0.65], [N.Bb4, 0.5, 0.9], [N.Bb4, 1.25, 0.65],
+        [N.C5, 1.75, 0.9], [N.C5, 2.5, 0.65], [N.D5, 3.0, 1.35],
+        [N.Bb4, 4.5, 0.65], [N.G4, 5.0, 0.9], [N.G4, 5.75, 0.65], [N.Bb4, 6.25, 1.65]
       ]
     },
     {
-      // "Kaatun kaise raatan oh saawre"
-      beats: 6.5,
+      beats: 8,
       chords: [
-        { beat: 0, bass: N.Bb3, notes: [N.D4, N.F4], dur: 3.4 },
-        { beat: 3.2, bass: N.G3, notes: [N.D4, N.G4, N.Bb4], dur: 3.4 }
+        { beat: 0, bass: N.Bb3, notes: [N.D4, N.F4], dur: 4.0 },
+        { beat: 4, bass: N.G3, notes: [N.D4, N.G4, N.Bb4], dur: 4.0 }
       ],
       melody: [
-        [N.D5, 0.2, 0.55], [N.F5, 0.7, 0.55], [N.F5, 1.2, 0.55], [N.G5, 1.75, 1.1],
-        [N.F5, 2.9, 0.55], [N.G5, 3.4, 0.55], [N.F5, 3.9, 0.55], [N.Eb5, 4.4, 0.55],
-        [N.D5, 4.9, 0.55], [N.C5, 5.4, 1.2]
+        [N.D5, 0.0, 0.65], [N.F5, 0.5, 0.65], [N.F5, 1.0, 0.65], [N.G5, 1.5, 1.35],
+        [N.F5, 3.0, 0.65], [N.G5, 3.5, 0.65], [N.F5, 4.0, 0.65], [N.Eb5, 4.5, 0.65],
+        [N.D5, 5.0, 0.65], [N.C5, 5.5, 2.2]
       ]
     },
     {
-      // "Jiya nahi jaata sun baawre"
-      beats: 6.5,
+      beats: 8,
       chords: [
-        { beat: 0, bass: N.Eb3, notes: [N.G4, N.Bb4], dur: 3.4 },
-        { beat: 3.2, bass: N.F3, notes: [N.C4, N.F4, N.A4], dur: 3.4 }
+        { beat: 0, bass: N.Eb3, notes: [N.G4, N.Bb4], dur: 4.0 },
+        { beat: 4, bass: N.F3, notes: [N.C4, N.F4, N.A4], dur: 4.0 }
       ],
       melody: [
-        [N.D5, 0.2, 0.55], [N.F5, 0.7, 0.55], [N.F5, 1.2, 0.55], [N.G5, 1.75, 1.1],
-        [N.F5, 2.9, 0.55], [N.G5, 3.4, 0.55], [N.F5, 3.9, 0.55], [N.Eb5, 4.4, 0.55],
-        [N.D5, 4.9, 0.55], [N.C5, 5.4, 1.2]
+        [N.D5, 0.0, 0.65], [N.F5, 0.5, 0.65], [N.F5, 1.0, 0.65], [N.G5, 1.5, 1.35],
+        [N.F5, 3.0, 0.65], [N.G5, 3.5, 0.65], [N.F5, 4.0, 0.65], [N.Eb5, 4.5, 0.65],
+        [N.D5, 5.0, 0.65], [N.C5, 5.5, 2.2]
       ]
     },
     {
-      // "Ke raataan lambiyan lambiyan re"
-      beats: 6.5,
+      beats: 8,
       chords: [
-        { beat: 0, bass: N.Bb3, notes: [N.D4, N.F4, N.Bb4], dur: 3.4 },
-        { beat: 3.2, bass: N.Eb3, notes: [N.G4, N.Bb4], dur: 3.4 }
+        { beat: 0, bass: N.Bb3, notes: [N.D4, N.F4, N.Bb4], dur: 4.0 },
+        { beat: 4, bass: N.Eb3, notes: [N.G4, N.Bb4], dur: 4.0 }
       ],
       melody: [
-        [N.Bb4, 0.2, 0.55], [N.A4, 0.7, 0.55], [N.F4, 1.2, 0.9],
-        [N.G4, 2.1, 0.5], [N.G4, 2.55, 0.5], [N.G4, 3.0, 1.0],
-        [N.G4, 4.05, 0.5], [N.G4, 4.5, 0.5], [N.G4, 4.95, 1.5]
+        [N.Bb4, 0.0, 0.65], [N.A4, 0.5, 0.65], [N.F4, 1.0, 1.15],
+        [N.G4, 2.0, 0.65], [N.G4, 2.5, 0.65], [N.G4, 3.0, 1.35],
+        [N.G4, 4.5, 0.65], [N.G4, 5.0, 0.65], [N.G4, 5.5, 2.2]
       ]
     },
     {
-      // "Kate tere sangeyan sangeyan re"
-      beats: 7.0,
+      beats: 8,
       chords: [
-        { beat: 0, bass: N.F3, notes: [N.C4, N.F4, N.A4], dur: 3.5 },
-        { beat: 3.4, bass: N.Bb3, notes: [N.D4, N.F4, N.Bb4], dur: 3.8 }
+        { beat: 0, bass: N.F3, notes: [N.C4, N.F4, N.A4], dur: 4.0 },
+        { beat: 4, bass: N.Bb3, notes: [N.D4, N.F4, N.Bb4], dur: 4.0 }
       ],
       melody: [
-        [N.Bb4, 0.2, 0.55], [N.A4, 0.7, 0.55], [N.G4, 1.2, 0.6], [N.Eb4, 1.75, 0.85],
-        [N.F4, 2.65, 0.5], [N.F4, 3.1, 0.5], [N.F4, 3.55, 1.0],
-        [N.F4, 4.6, 0.5], [N.F4, 5.05, 0.5], [N.F4, 5.5, 1.6]
+        [N.Bb4, 0.0, 0.65], [N.A4, 0.5, 0.65], [N.G4, 1.0, 0.9], [N.Eb4, 1.75, 1.15],
+        [N.F4, 3.0, 0.65], [N.F4, 3.5, 0.65], [N.F4, 4.0, 1.3],
+        [N.F4, 5.25, 0.65], [N.F4, 5.75, 0.65], [N.F4, 6.25, 1.9]
       ]
     }
   ];
 
+  // Flatten phrases into a single seamless event list for sample-accurate scheduling
+  const EVENTS = [];
+  let TOTAL_BEATS = 0;
+  PHRASES.forEach((phrase) => {
+    const baseBeat = TOTAL_BEATS;
+    phrase.chords.forEach((c) => {
+      EVENTS.push({ type: "pad", beat: baseBeat + c.beat, freq: c.bass, dur: c.dur, gain: 0.12 });
+      c.notes.forEach((n, idx) => {
+        EVENTS.push({ type: "pad", beat: baseBeat + c.beat + idx * 0.04, freq: n, dur: c.dur, gain: 0.042 });
+      });
+    });
+    phrase.melody.forEach(([freq, b, dur]) => {
+      EVENTS.push({ type: "piano", beat: baseBeat + b, freq, dur, gain: 0.14 });
+    });
+    TOTAL_BEATS += phrase.beats;
+  });
+  EVENTS.sort((a, b) => a.beat - b.beat);
+
   const AudioEngine = {
     isPlaying: false,
+    isStarting: false,
     ctx: null,
     masterGain: null,
-    delayNode: null,
-    loopTimer: null,
-    phraseIndex: 0,
+    reverbBus: null,
+    schedulerId: null,
+    eventCursor: 0,
+    loopStartTime: 0,
     htmlAudio: null,
 
     initCustomAudio() {
       const customUrl = window.PROPOSAL_CONFIG && window.PROPOSAL_CONFIG.customMusicUrl;
       if (!customUrl) return false;
-
       if (!this.htmlAudio) {
         this.htmlAudio = new Audio(customUrl);
         this.htmlAudio.loop = true;
@@ -157,160 +165,178 @@
         this.masterGain = this.ctx.createGain();
         this.masterGain.gain.value = 0.0001;
 
-        // Warm delay tail for dreamy midnight room ambience
-        this.delayNode = this.ctx.createDelay(1.0);
-        this.delayNode.delayTime.value = 0.34;
+        // Shared warm low-pass + delay reverb bus (saves CPU & prevents clicks)
+        const mainFilter = this.ctx.createBiquadFilter();
+        mainFilter.type = "lowpass";
+        mainFilter.frequency.value = 2400;
+
+        const delay = this.ctx.createDelay(1.0);
+        delay.delayTime.value = 0.36;
 
         const feedback = this.ctx.createGain();
-        feedback.gain.value = 0.32;
+        feedback.gain.value = 0.28;
 
-        const delayFilter = this.ctx.createBiquadFilter();
-        delayFilter.type = "lowpass";
-        delayFilter.frequency.value = 1450;
+        const wetFilter = this.ctx.createBiquadFilter();
+        wetFilter.type = "lowpass";
+        wetFilter.frequency.value = 1350;
 
-        this.delayNode.connect(delayFilter);
-        delayFilter.connect(feedback);
-        feedback.connect(this.delayNode);
+        const wetGain = this.ctx.createGain();
+        wetGain.gain.value = 0.32;
+
+        this.reverbBus = this.ctx.createGain();
+        this.reverbBus.gain.value = 1.0;
+
+        this.reverbBus.connect(mainFilter);
+        mainFilter.connect(this.masterGain);
+
+        mainFilter.connect(delay);
+        delay.connect(wetFilter);
+        wetFilter.connect(feedback);
+        feedback.connect(delay);
+        wetFilter.connect(wetGain);
+        wetGain.connect(this.masterGain);
 
         this.masterGain.connect(this.ctx.destination);
-        this.delayNode.connect(this.masterGain);
-      }
-
-      if (this.ctx.state === "suspended") {
-        this.ctx.resume();
       }
       return this.ctx;
     },
 
-    playPianoNote(freq, startOffsetSec, durationSec, peakGain) {
-      if (!this.ctx || !this.masterGain) return;
-      const now = this.ctx.currentTime + startOffsetSec;
-
-      // Blend warm triangle body + delicate sine overtone for felt-piano feel
-      const bodyOsc = this.ctx.createOscillator();
-      const bellOsc = this.ctx.createOscillator();
-      const filter = this.ctx.createBiquadFilter();
+    schedulePiano(freq, when, durSec, peakGain) {
+      const osc = this.ctx.createOscillator();
+      const overtone = this.ctx.createOscillator();
+      const overtoneGain = this.ctx.createGain();
       const env = this.ctx.createGain();
 
-      bodyOsc.type = "triangle";
-      bodyOsc.frequency.setValueAtTime(freq, now);
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, when);
 
-      bellOsc.type = "sine";
-      bellOsc.frequency.setValueAtTime(freq * 2, now);
+      overtone.type = "sine";
+      overtone.frequency.setValueAtTime(freq * 2, when);
+      overtoneGain.gain.setValueAtTime(0.14, when);
 
-      const bellGain = this.ctx.createGain();
-      bellGain.gain.setValueAtTime(0.18, now);
+      const totalDur = Math.max(0.45, durSec * 1.35);
+      env.gain.setValueAtTime(0.0001, when);
+      env.gain.linearRampToValueAtTime(peakGain, when + 0.032);
+      env.gain.exponentialRampToValueAtTime(peakGain * 0.45, when + totalDur * 0.45);
+      env.gain.exponentialRampToValueAtTime(0.0001, when + totalDur);
 
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(2100, now);
-      filter.frequency.exponentialRampToValueAtTime(620, now + durationSec);
+      osc.connect(env);
+      overtone.connect(overtoneGain);
+      overtoneGain.connect(env);
+      env.connect(this.reverbBus);
 
-      env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(peakGain, now + 0.025);
-      env.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
-
-      bodyOsc.connect(filter);
-      bellOsc.connect(bellGain);
-      bellGain.connect(filter);
-
-      filter.connect(env);
-      env.connect(this.masterGain);
-      env.connect(this.delayNode);
-
-      bodyOsc.start(now);
-      bellOsc.start(now);
-      bodyOsc.stop(now + durationSec + 0.06);
-      bellOsc.stop(now + durationSec + 0.06);
+      osc.start(when);
+      overtone.start(when);
+      osc.stop(when + totalDur + 0.04);
+      overtone.stop(when + totalDur + 0.04);
     },
 
-    playPadNote(freq, startOffsetSec, durationSec, peakGain) {
-      if (!this.ctx || !this.masterGain) return;
-      const now = this.ctx.currentTime + startOffsetSec;
-
+    schedulePad(freq, when, durSec, peakGain) {
       const osc = this.ctx.createOscillator();
-      const filter = this.ctx.createBiquadFilter();
       const env = this.ctx.createGain();
 
       osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.setValueAtTime(freq, when);
 
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(950, now);
+      const totalDur = durSec + 0.35;
+      env.gain.setValueAtTime(0.0001, when);
+      env.gain.linearRampToValueAtTime(peakGain, when + 0.28);
+      env.gain.setValueAtTime(peakGain, when + Math.max(0.3, durSec - 0.35));
+      env.gain.exponentialRampToValueAtTime(0.0001, when + totalDur);
 
-      env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(peakGain, now + 0.25);
-      env.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+      osc.connect(env);
+      env.connect(this.reverbBus);
 
-      osc.connect(filter);
-      filter.connect(env);
-      env.connect(this.masterGain);
-
-      osc.start(now);
-      osc.stop(now + durationSec + 0.08);
+      osc.start(when);
+      osc.stop(when + totalDur + 0.04);
     },
 
-    scheduleNextPhrase() {
-      if (!this.isPlaying || !this.ctx) return;
+    pumpScheduler() {
+      if (!this.isPlaying || !this.ctx || this.ctx.state !== "running") return;
 
-      const phrase = PHRASES[this.phraseIndex % PHRASES.length];
-      this.phraseIndex += 1;
+      const lookaheadSec = 0.75;
+      const horizon = this.ctx.currentTime + lookaheadSec;
 
-      const beatSec = BEAT_MS / 1000;
+      while (true) {
+        if (this.eventCursor >= EVENTS.length) {
+          this.eventCursor = 0;
+          this.loopStartTime += TOTAL_BEATS * BEAT_SEC;
+        }
 
-      // Schedule accompanying chords & soft bass
-      phrase.chords.forEach((chord) => {
-        const start = chord.beat * beatSec;
-        const dur = chord.dur * beatSec;
-        this.playPadNote(chord.bass, start, dur, 0.14);
-        chord.notes.forEach((n, idx) => {
-          this.playPadNote(n, start + idx * 0.06, dur, 0.05);
-        });
-      });
+        const ev = EVENTS[this.eventCursor];
+        const when = this.loopStartTime + ev.beat * BEAT_SEC;
 
-      // Schedule lead piano melody
-      phrase.melody.forEach(([freq, beatStart, beatDur]) => {
-        this.playPianoNote(freq, beatStart * beatSec, beatDur * beatSec * 1.25, 0.13);
-      });
+        if (when > horizon) break;
 
-      this.loopTimer = window.setTimeout(
-        () => this.scheduleNextPhrase(),
-        phrase.beats * BEAT_MS
-      );
+        // Only schedule if not far in the past
+        if (when >= this.ctx.currentTime - 0.05) {
+          const safeWhen = Math.max(when, this.ctx.currentTime + 0.01);
+          const durSec = ev.dur * BEAT_SEC;
+          if (ev.type === "piano") {
+            this.schedulePiano(ev.freq, safeWhen, durSec, ev.gain);
+          } else {
+            this.schedulePad(ev.freq, safeWhen, durSec, ev.gain);
+          }
+        }
+
+        this.eventCursor += 1;
+      }
     },
 
     async start() {
-      if (this.isPlaying) return true;
+      if (this.isPlaying || this.isStarting) return this.isPlaying;
+      this.isStarting = true;
 
-      if (this.initCustomAudio()) {
-        try {
-          await this.htmlAudio.play();
-          this.isPlaying = true;
-          return true;
-        } catch (_err) {
-          this.htmlAudio = null;
+      try {
+        if (this.initCustomAudio()) {
+          try {
+            await this.htmlAudio.play();
+            this.isPlaying = true;
+            return true;
+          } catch (_err) {
+            this.htmlAudio = null;
+          }
         }
+
+        const ctx = this.ensureContext();
+        if (!ctx) return false;
+
+        try {
+          if (ctx.state === "suspended") {
+            await ctx.resume();
+          }
+        } catch (_err) {
+          return false;
+        }
+
+        if (ctx.state !== "running") {
+          return false;
+        }
+
+        this.isPlaying = true;
+        this.eventCursor = 0;
+        this.loopStartTime = ctx.currentTime + 0.06;
+
+        const now = ctx.currentTime;
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setValueAtTime(Math.max(this.masterGain.gain.value, 0.0001), now);
+        this.masterGain.gain.exponentialRampToValueAtTime(0.6, now + 0.45);
+
+        this.pumpScheduler();
+        if (this.schedulerId) clearInterval(this.schedulerId);
+        this.schedulerId = window.setInterval(() => this.pumpScheduler(), 120);
+
+        return true;
+      } finally {
+        this.isStarting = false;
       }
-
-      const ctx = this.ensureContext();
-      if (!ctx) return false;
-
-      this.isPlaying = true;
-      this.phraseIndex = 0;
-
-      const now = ctx.currentTime;
-      this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setValueAtTime(Math.max(this.masterGain.gain.value, 0.0001), now);
-      this.masterGain.gain.exponentialRampToValueAtTime(0.5, now + 0.6);
-
-      this.scheduleNextPhrase();
-      return true;
     },
 
     stop() {
       this.isPlaying = false;
-      if (this.loopTimer) {
-        clearTimeout(this.loopTimer);
-        this.loopTimer = null;
+      if (this.schedulerId) {
+        clearInterval(this.schedulerId);
+        this.schedulerId = null;
       }
 
       if (this.htmlAudio) {
@@ -321,7 +347,7 @@
         const now = this.ctx.currentTime;
         this.masterGain.gain.cancelScheduledValues(now);
         this.masterGain.gain.setValueAtTime(Math.max(this.masterGain.gain.value, 0.0001), now);
-        this.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+        this.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
       }
     },
 
