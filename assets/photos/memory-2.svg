@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 700" width="600" height="700">
+  <defs>
+    <linearGradient id="sky2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b132b"/>
+      <stop offset="50%" stop-color="#22193d"/>
+      <stop offset="100%" stop-color="#432344"/>
+    </linearGradient>
+    <radialGradient id="glow2" cx="50%" cy="42%" r="48%">
+      <stop offset="0%" stop-color="#ff9ebb" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#7c4dff" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0b132b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="700" fill="url(#sky2)"/>
+  <circle cx="300" cy="290" r="240" fill="url(#glow2)"/>
+  <g fill="#fff0f5" opacity="0.8">
+    <circle cx="130" cy="140" r="1.8"/>
+    <circle cx="250" cy="95" r="2"/>
+    <circle cx="420" cy="120" r="1.5"/>
+    <circle cx="490" cy="230" r="2.2"/>
+    <circle cx="110" cy="290" r="1.6"/>
+    <circle cx="350" cy="180" r="1.4"/>
+  </g>
+  <line x1="225" y1="265" x2="375" y2="235" stroke="#e8b4a0" stroke-width="1.5" stroke-dasharray="5 6" opacity="0.65"/>
+  <circle cx="225" cy="265" r="10" fill="#f6d1c1"/>
+  <circle cx="225" cy="265" r="22" fill="#f6d1c1" opacity="0.22"/>
+  <circle cx="375" cy="235" r="12" fill="#f4a6c8"/>
+  <circle cx="375" cy="235" r="26" fill="#f4a6c8" opacity="0.22"/>
+  <path d="M0 510 Q150 470 300 510 T600 495 L600 700 L0 700 Z" fill="#090c1d" opacity="0.9"/>
+  <text x="300" y="625" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" fill="#f6d1c1" letter-spacing="1.5" opacity="0.9">Two hearts, one quiet midnight sky</text>
+</svg>

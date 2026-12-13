@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060918" />
+  <meta name="description" content="A dreamy midnight romantic letter and proposal for Madam Ji — Will You Be My Forever?" />
+  <title>For Madam Ji — Will You Be My Forever? ❤️</title>
+
+  <!-- Google Fonts: Elegant Serif, Handwritten Script & Clean Modern Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="is-locked">
+  <!-- Ambient Midnight Sky & Rose Petal Canvases -->
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+  <canvas id="petals-canvas" aria-hidden="true"></canvas>
+  <canvas id="celebration-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Ambient Aurora Glows -->
+  <div class="ambient-aurora" aria-hidden="true">
+    <div class="aurora-orb aurora-orb--pink"></div>
+    <div class="aurora-orb aurora-orb--purple"></div>
+    <div class="aurora-orb aurora-orb--gold"></div>
+  </div>
+
+  <!-- Floating Music Control (Default Muted State) -->
+  <button
+    id="music-toggle"
+    class="music-pill glass-pill"
+    type="button"
+    aria-pressed="false"
+    aria-label="Toggle romantic background music"
+  >
+    <span class="music-bars" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+    </span>
+    <span class="music-label">Music: Off</span>
+  </button>
+
+  <!-- Chapter Progress Dots (Visible After Opening Screen) -->
+  <nav id="chapter-nav" class="chapter-nav" aria-label="Story chapters">
+    <a href="#opening" class="chapter-dot is-active" data-section="opening" aria-label="Opening Surprise">
+      <span class="chapter-tooltip">Surprise</span>
+    </a>
+    <a href="#story" class="chapter-dot" data-section="story" aria-label="Our Little Story">
+      <span class="chapter-tooltip">Our Story</span>
+    </a>
+    <a href="#letter" class="chapter-dot" data-section="letter" aria-label="A Letter For Madam Ji">
+      <span class="chapter-tooltip">The Letter</span>
+    </a>
+    <a href="#promises" class="chapter-dot" data-section="promises" aria-label="My Promises To You">
+      <span class="chapter-tooltip">Promises</span>
+    </a>
+    <a href="#forever" class="chapter-dot" data-section="forever" aria-label="Our Little Forever">
+      <span class="chapter-tooltip">Forever</span>
+    </a>
+    <a href="#proposal" class="chapter-dot" data-section="proposal" aria-label="The Final Proposal">
+      <span class="chapter-tooltip">Proposal</span>
+    </a>
+  </nav>
+
+  <main id="experience">
+    <!-- =========================================================
+         1. OPENING SCREEN – A LITTLE SURPRISE
+    ========================================================== -->
+    <section id="opening" class="section section--opening is-visible">
+      <div class="moon-scene" aria-hidden="true">
+        <div class="moon-halo"></div>
+        <div class="moon-orb">
+          <span class="moon-crater crater-1"></span>
+          <span class="moon-crater crater-2"></span>
+          <span class="moon-crater crater-3"></span>
+        </div>
+        <div class="moon-cloud cloud-1"></div>
+        <div class="moon-cloud cloud-2"></div>
+      </div>
+
+      <div class="opening-content container">
+        <p class="eyebrow fade-rise" style="--delay: 0.15s">Under this quiet midnight sky</p>
+
+        <h1 class="opening-title script-font fade-rise" style="--delay: 0.35s">
+          Hey Madam Ji... <span class="heart-beat-inline" aria-hidden="true">❤️</span>
+        </h1>
+
+        <p class="opening-subtitle fade-rise" style="--delay: 0.6s">
+          I have something special to tell you. Something that has been living in my heart for a long time.
+        </p>
+
+        <div class="opening-cta-wrap fade-rise" style="--delay: 0.85s">
+          <button id="open-heart-btn" class="btn-romantic btn-romantic--primary" type="button">
+            <span class="btn-glow" aria-hidden="true"></span>
+            <span class="btn-text">Open My Heart ❤️</span>
+          </button>
+          <p class="opening-hint">Best experienced slowly, from the heart</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         2. OUR LITTLE STORY
+    ========================================================== -->
+    <section id="story" class="section section--story reveal-section">
+      <div class="container">
+        <header class="section-header">
+          <span class="section-kicker">Chapter I</span>
+          <h2 class="section-title">Our Little Story</h2>
+          <div class="rose-divider" aria-hidden="true">
+            <span></span><i>✦</i><span></span>
+          </div>
+        </header>
+
+        <blockquote class="story-quote glass-card">
+          <p>
+            “I don't know exactly when you became my favourite person, but somewhere along the way, your smile became my happiness and your presence became my favourite feeling.”
+          </p>
+        </blockquote>
+
+        <p class="story-instruction">Tap any polaroid to feel the memory closer</p>
+
+        <div id="polaroid-grid" class="polaroid-grid" aria-live="polite">
+          <!-- Populated cleanly by js/app.js from js/config.js -->
+        </div>
+
+        <div class="section-next-wrap">
+          <a href="#letter" class="scroll-cue">
+            <span>Read the letter I wrote for you</span>
+            <span class="scroll-arrow" aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. A LETTER FOR MADAM JI
+    ========================================================== -->
+    <section id="letter" class="section section--letter reveal-section">
+      <div class="container container--narrow">
+        <header class="section-header">
+          <span class="section-kicker">Chapter II</span>
+          <h2 class="section-title">A Letter For Madam Ji</h2>
+          <div class="rose-divider" aria-hidden="true">
+            <span></span><i>✦</i><span></span>
+          </div>
+        </header>
+
+        <div id="envelope-stage" class="envelope-stage">
+          <!-- Closed / Interactive Envelope Trigger -->
+          <button
+            id="envelope-trigger"
+            class="envelope-card"
+            type="button"
+            aria-expanded="false"
+            aria-controls="love-letter-paper"
+          >
+            <span class="envelope-back" aria-hidden="true"></span>
+            <span class="envelope-letter-peek" aria-hidden="true">
+              <span class="peek-line">Dear Madam Ji,</span>
+              <span class="peek-line peek-line--muted">With all my heart...</span>
+            </span>
+            <span class="envelope-pocket" aria-hidden="true"></span>
+            <span class="envelope-flap" aria-hidden="true"></span>
+            <span class="wax-seal" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+                <circle cx="32" cy="32" r="28" fill="url(#sealGrad)" stroke="#f6d1c1" stroke-width="1.5" stroke-opacity="0.55" />
+                <path
+                  d="M32 43.5C32 43.5 19 34.8 19 25.8C19 21.6 22.3 18.5 26.2 18.5C28.8 18.5 31 20 32 22.1C33 20 35.2 18.5 37.8 18.5C41.7 18.5 45 21.6 45 25.8C45 34.8 32 43.5 32 43.5Z"
+                  fill="#fde8ef"
+                />
+                <defs>
+                  <radialGradient id="sealGrad" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#c94b76" />
+                    <stop offset="100%" stop-color="#6b1839" />
+                  </radialGradient>
+                </defs>
+              </svg>
+            </span>
+            <span class="envelope-prompt">Tap the wax seal to open my letter ✉️</span>
+          </button>
+
+          <!-- Expanded Handwritten Love Letter -->
+          <article id="love-letter-paper" class="letter-paper glass-card" aria-hidden="true">
+            <div class="letter-flourish" aria-hidden="true">❦</div>
+            <div class="letter-body">
+              <p class="letter-salutation script-font">Dear Madam Ji,</p>
+
+              <p class="letter-paragraph">
+                I don't know how to explain everything I feel for you. I know I'm not perfect, and I don't promise that every day will be beautiful.
+              </p>
+
+              <p class="letter-paragraph">
+                But I promise to understand you, respect your feelings, listen to your silence and stand beside you through the difficult days.
+              </p>
+
+              <p class="letter-paragraph">
+                I don't want a perfect love story. I just want a real one, with you.
+              </p>
+
+              <p class="letter-paragraph">
+                I don't want to change your past or ask you to forget anything. I just want to make new memories that bring a smile to your face.
+              </p>
+
+              <p class="letter-paragraph">
+                You are someone I genuinely want to keep in my life.
+              </p>
+
+              <div class="letter-signoff script-font">
+                <p>With all my heart,</p>
+                <p>Yours ❤️</p>
+              </div>
+            </div>
+
+            <button id="close-letter-btn" class="letter-fold-btn" type="button">
+              Fold letter softly ↑
+            </button>
+          </article>
+        </div>
+
+        <div class="section-next-wrap">
+          <a href="#promises" class="scroll-cue">
+            <span>See the promises I hold for you</span>
+            <span class="scroll-arrow" aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. MY PROMISES TO YOU
+    ========================================================== -->
+    <section id="promises" class="section section--promises reveal-section">
+      <div class="container container--narrow">
+        <header class="section-header">
+          <span class="section-kicker">Chapter III</span>
+          <h2 class="section-title">My Promises To You</h2>
+          <div class="rose-divider" aria-hidden="true">
+            <span></span><i>✦</i><span></span>
+          </div>
+          <p class="section-lead">Six quiet vows I want to keep, revealed one heartbeat at a time.</p>
+        </header>
+
+        <div class="promises-stage">
+          <div class="promise-meta">
+            <span id="promise-counter" class="promise-counter">Promise 01 of 06</span>
+            <div id="promise-dots" class="promise-dots" role="tablist" aria-label="Promise cards"></div>
+          </div>
+
+          <div id="promise-card-viewport" class="promise-card-viewport">
+            <div id="promise-active-card" class="promise-card glass-card" tabindex="0">
+              <div class="promise-card-glow" aria-hidden="true"></div>
+              <span id="promise-number-badge" class="promise-badge">01</span>
+              <p id="promise-text" class="promise-text">
+                I'll respect your feelings, even when I don't understand them immediately.
+              </p>
+              <span class="promise-ornament" aria-hidden="true">✦</span>
+            </div>
+          </div>
+
+          <div class="promise-controls">
+            <button id="promise-prev-btn" class="btn-ghost" type="button" disabled>
+              ← Previous
+            </button>
+            <button id="promise-next-btn" class="btn-romantic btn-romantic--soft" type="button">
+              <span class="btn-text">Reveal Next Promise ✨</span>
+            </button>
+          </div>
+
+          <div id="all-promises-toggle-wrap" class="all-promises-toggle-wrap" hidden>
+            <button id="toggle-all-promises-btn" class="text-link-btn" type="button">
+              View all 6 promises together
+            </button>
+          </div>
+
+          <div id="all-promises-grid" class="all-promises-grid" hidden></div>
+        </div>
+
+        <div class="section-next-wrap">
+          <a href="#forever" class="scroll-cue">
+            <span>Into our little forever</span>
+            <span class="scroll-arrow" aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. OUR LITTLE FOREVER
+    ========================================================== -->
+    <section id="forever" class="section section--forever reveal-section">
+      <div class="forever-moonlight" aria-hidden="true"></div>
+
+      <div class="container container--narrow forever-content">
+        <div class="forever-heart-emblem" aria-hidden="true">
+          <div class="forever-ring forever-ring--outer"></div>
+          <div class="forever-ring forever-ring--inner"></div>
+          <svg class="forever-heart-svg" viewBox="0 0 120 110" width="96" height="88" fill="none">
+            <defs>
+              <linearGradient id="foreverHeartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f6d1c1" />
+                <stop offset="50%" stop-color="#f4a6c8" />
+                <stop offset="100%" stop-color="#c96fa3" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M60 98 C60 98 14 68 14 35 C14 19 26.5 8 41.5 8 C50.5 8 57.5 13 60 19.5 C62.5 13 69.5 8 78.5 8 C93.5 8 106 19 106 35 C106 68 60 98 60 98 Z"
+              fill="url(#foreverHeartGrad)"
+            />
+          </svg>
+        </div>
+
+        <header class="section-header">
+          <span class="section-kicker">Chapter IV</span>
+          <h2 class="section-title">Our Little Forever</h2>
+          <div class="rose-divider" aria-hidden="true">
+            <span></span><i>✦</i><span></span>
+          </div>
+        </header>
+
+        <div class="forever-card glass-card">
+          <p class="forever-line">
+            Maybe I cannot promise you a life without problems, but I can promise you that I'll always try to make this journey beautiful.
+          </p>
+          <p class="forever-line forever-line--highlight script-font">
+            I don't need a perfect tomorrow. I just wish to have you in mine.
+          </p>
+        </div>
+
+        <div class="section-next-wrap">
+          <a href="#proposal" class="btn-romantic btn-romantic--soft">
+            <span class="btn-text">One Last Question From My Heart ↓</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         6. THE FINAL PROPOSAL – MOST IMPORTANT SECTION
+    ========================================================== -->
+    <section id="proposal" class="section section--proposal reveal-section">
+      <div class="container container--narrow proposal-content">
+        <!-- Huge Glowing Animated Heart -->
+        <div class="proposal-heart-stage" aria-hidden="true">
+          <div class="proposal-aura"></div>
+          <div class="proposal-orbit orbit-1"><span>✦</span></div>
+          <div class="proposal-orbit orbit-2"><span>♡</span></div>
+          <svg class="proposal-main-heart" viewBox="0 0 180 165" width="160" height="148" fill="none">
+            <defs>
+              <radialGradient id="proposalHeartFill" cx="38%" cy="32%" r="72%">
+                <stop offset="0%" stop-color="#ffe5ee" />
+                <stop offset="35%" stop-color="#f4a6c8" />
+                <stop offset="72%" stop-color="#d46293" />
+                <stop offset="100%" stop-color="#7c2858" />
+              </radialGradient>
+              <linearGradient id="proposalHeartStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff0e8" />
+                <stop offset="100%" stop-color="#e8b4a0" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M90 150 C90 150 18 102 18 52 C18 27 37 10 60 10 C74 10 85 18 90 28 C95 18 106 10 120 10 C143 10 162 27 162 52 C162 102 90 150 90 150 Z"
+              fill="url(#proposalHeartFill)"
+              stroke="url(#proposalHeartStroke)"
+              stroke-width="2"
+            />
+          </svg>
+        </div>
+
+        <!-- Gentle Inline Music Invitation -->
+        <button id="proposal-music-cue" class="proposal-music-cue glass-pill" type="button">
+          <span class="cue-icon" aria-hidden="true">♪</span>
+          <span id="proposal-music-cue-text">Play Raataan Lambiyan (Instrumental) ♪</span>
+        </button>
+
+        <!-- Typewriter Proposal Question -->
+        <div class="proposal-question-wrap">
+          <h2 id="proposal-typewriter" class="proposal-question" aria-label="MADAM JI... WILL YOU BE MY FOREVER?">
+            <span id="typewriter-text"></span><span class="typewriter-cursor" aria-hidden="true">|</span>
+          </h2>
+          <p class="proposal-subtext">
+            Not because I want a perfect fairytale, but because I want to write something real, beautiful and lasting with you.
+          </p>
+        </div>
+
+        <!-- Two Respectful, Heartfelt Choices -->
+        <div id="proposal-actions" class="proposal-actions">
+          <button id="btn-yes" class="btn-proposal btn-proposal--yes" type="button">
+            <span>YES ❤️</span>
+          </button>
+          <button id="btn-think" class="btn-proposal btn-proposal--think" type="button">
+            <span>LET ME THINK 🥺</span>
+          </button>
+        </div>
+
+        <!-- Response Message Container -->
+        <div id="proposal-response" class="proposal-response glass-card" hidden aria-live="polite">
+          <div id="proposal-response-inner" class="proposal-response-inner"></div>
+          <button id="proposal-reset-btn" class="text-link-btn response-revisit-btn" type="button">
+            Read the question again
+          </button>
+        </div>
+      </div>
+
+      <footer class="midnight-footer">
+        <p>Made with every beat of my heart, only for Madam Ji ❤️</p>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Polaroid Lightbox Modal -->
+  <div id="photo-modal" class="photo-modal" role="dialog" aria-modal="true" aria-labelledby="modal-caption" hidden>
+    <div class="photo-modal-backdrop" data-close-modal="true"></div>
+    <div class="photo-modal-dialog glass-card">
+      <button id="modal-close-btn" class="modal-close-btn" type="button" aria-label="Close memory photo">✕</button>
+      <div class="modal-polaroid-frame">
+        <img id="modal-img" src="" alt="" />
+      </div>
+      <div class="modal-meta">
+        <span id="modal-date" class="modal-date"></span>
+        <h3 id="modal-caption" class="modal-caption script-font"></h3>
+        <p id="modal-note" class="modal-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/canvas.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 700" width="600" height="700">
+  <defs>
+    <linearGradient id="sky4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050814"/>
+      <stop offset="55%" stop-color="#1a1333"/>
+      <stop offset="100%" stop-color="#3d1e3b"/>
+    </linearGradient>
+    <radialGradient id="glow4" cx="50%" cy="38%" r="45%">
+      <stop offset="0%" stop-color="#f4a6c8" stop-opacity="0.5"/>
+      <stop offset="55%" stop-color="#e8b4a0" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#050814" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="700" fill="url(#sky4)"/>
+  <circle cx="300" cy="265" r="230" fill="url(#glow4)"/>
+  <g fill="#fff5f8" opacity="0.85">
+    <circle cx="140" cy="120" r="1.9"/>
+    <circle cx="220" cy="70" r="1.5"/>
+    <circle cx="390" cy="95" r="2.2"/>
+    <circle cx="480" cy="180" r="1.6"/>
+    <circle cx="105" cy="260" r="1.5"/>
+    <circle cx="495" cy="300" r="2"/>
+  </g>
+  <path d="M180 280 C180 230 250 230 300 280 C350 330 420 330 420 280 C420 230 350 230 300 280 C250 330 180 330 180 280 Z" fill="none" stroke="#f6d1c1" stroke-width="3.5" opacity="0.85"/>
+  <path d="M300 180 c-13-17-40-11-40 10 0 19 24 34 40 48 16-14 40-29 40-48 0-21-27-27-40-10z" fill="#f4a6c8" opacity="0.9"/>
+  <path d="M0 530 Q190 485 380 530 T600 515 L600 700 L0 700 Z" fill="#060813"/>
+  <text x="300" y="625" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" fill="#f6d1c1" letter-spacing="1.5" opacity="0.9">Still writing all our favourite chapters</text>
+</svg>

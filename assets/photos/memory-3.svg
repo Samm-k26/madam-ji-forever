@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 700" width="600" height="700">
+  <defs>
+    <linearGradient id="sky3" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#070b1a"/>
+      <stop offset="60%" stop-color="#1e173a"/>
+      <stop offset="100%" stop-color="#331832"/>
+    </linearGradient>
+    <radialGradient id="glow3" cx="50%" cy="40%" r="42%">
+      <stop offset="0%" stop-color="#e8b4a0" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#070b1a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="700" fill="url(#sky3)"/>
+  <circle cx="300" cy="280" r="210" fill="url(#glow3)"/>
+  <g fill="#fbe4ec" opacity="0.75">
+    <circle cx="160" cy="110" r="1.6"/>
+    <circle cx="310" cy="80" r="2.1"/>
+    <circle cx="460" cy="140" r="1.8"/>
+    <circle cx="120" cy="340" r="1.5"/>
+    <circle cx="485" cy="330" r="1.9"/>
+  </g>
+  <g transform="translate(300 285)" fill="none" stroke="#f4a6c8" stroke-width="2.5" opacity="0.9">
+    <path d="M0 105 L0 20" stroke="#e8b4a0"/>
+    <path d="M0 70 Q-28 55 -35 32 Q-12 38 0 58" fill="#f4a6c8" fill-opacity="0.18"/>
+    <path d="M0 82 Q28 68 36 45 Q12 50 0 70" fill="#f4a6c8" fill-opacity="0.18"/>
+    <path d="M0 22 C-34 22 -42 -18 -20 -38 C-8 -50 8 -50 20 -38 C42 -18 34 22 0 22 Z" fill="#f4a6c8" fill-opacity="0.22"/>
+    <path d="M-14 -16 C-8 -30 8 -30 14 -16 C18 -2 8 10 0 12 C-8 10 -18 -2 -14 -16 Z" stroke="#f6d1c1"/>
+  </g>
+  <path d="M0 535 Q300 485 600 535 L600 700 L0 700 Z" fill="#070916"/>
+  <text x="300" y="625" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" fill="#f6d1c1" letter-spacing="1.5" opacity="0.9">Every little moment feels softer with you</text>
+</svg>
