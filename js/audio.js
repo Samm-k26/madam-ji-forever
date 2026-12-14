@@ -144,14 +144,21 @@
     eventCursor: 0,
     loopStartTime: 0,
     htmlAudio: null,
+    customAudioBroken: false,
 
     initCustomAudio() {
       const customUrl = window.PROPOSAL_CONFIG && window.PROPOSAL_CONFIG.customMusicUrl;
-      if (!customUrl) return false;
+      if (!customUrl || this.customAudioBroken) return false;
       if (!this.htmlAudio) {
-        this.htmlAudio = new Audio(customUrl);
-        this.htmlAudio.loop = true;
-        this.htmlAudio.volume = 0.55;
+        const audio = new Audio(customUrl);
+        audio.loop = true;
+        audio.preload = "auto";
+        audio.playsInline = true;
+        audio.volume = 0.75;
+        audio.addEventListener("error", () => {
+          this.customAudioBroken = true;
+        });
+        this.htmlAudio = audio;
       }
       return true;
     },
@@ -294,7 +301,11 @@
             this.isPlaying = true;
             return true;
           } catch (_err) {
-            this.htmlAudio = null;
+            // Keep preloaded audio intact if blocked awaiting user gesture;
+            // only fall back to synth if the file itself errored.
+            if (!this.customAudioBroken) {
+              return false;
+            }
           }
         }
 
@@ -360,5 +371,7 @@
     }
   };
 
+  // Preload custom audio immediately so first tap plays with zero delay
+  AudioEngine.initCustomAudio();
   window.RomanticAudio = AudioEngine;
 })();

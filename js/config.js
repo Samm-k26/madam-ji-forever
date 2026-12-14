@@ -6,7 +6,7 @@
  * later, place it in `assets/music/` and set `customMusicUrl`.
  */
 window.PROPOSAL_CONFIG = {
-  customMusicUrl: null, // Optional: "assets/music/raataan-lambiyan.mp3"
+  customMusicUrl: "assets/music/our-song.mp3",
 
   memories: [
     {
